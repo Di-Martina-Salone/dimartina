@@ -9,9 +9,9 @@
 </head><body><img src="icono.png" alt="Di Martina Salone"><p id="m">Abriendo…</p>
 <script>
 /* Lo único que se cambia aquí: el link de la app, el que termina en /exec */
-var APP = 'https://script.google.com/macros/s/AKfycbzDyqsIDCHkxhDAkwPEqdmuP2Pm4myWWDLYMsDyonl5-wpN9nYtleNByYywawuiOXUwXw/exec';
+var APP = 'https://script.google.com/macros/s/AKfycbzitN8yzPwZhLoZw548ph7dVrV_frVDDA48uRoW506oEu31AQGJJJZeRhC_VnI10xqVvQ/exec';
 
-(function () {
+function iniciar() {
   var cliente = /[?&]p=reservar/.test(location.search), modo = cliente ? 'reserva' : 'pagina', K = 'dimartina_' + modo;
   function pide(m, t) {
     return fetch(APP, { method: 'POST', body: JSON.stringify({ m: m, t: t }) })
@@ -35,6 +35,7 @@ var APP = 'https://script.google.com/macros/s/AKfycbzDyqsIDCHkxhDAkwPEqdmuP2Pm4m
   try { g = JSON.parse(localStorage.getItem(K)); } catch (e) {}
   if (APP.indexOf('https://') !== 0) return falla('Falta pegar el link de la app en index.html.');
   if (g && g.html) abre(g.html);
+  if (!g) document.getElementById('m').textContent = 'Abriendo…';
   pide('pagina', modo).then(function (x) {
     var r = JSON.parse(x);
     if (!r.html) throw new Error('vacio');
@@ -44,5 +45,7 @@ var APP = 'https://script.google.com/macros/s/AKfycbzDyqsIDCHkxhDAkwPEqdmuP2Pm4m
     var a = document.activeElement, ocupado = document.querySelector('dialog[open]') || (a && /INPUT|TEXTAREA|SELECT/.test(a.tagName)) || document.querySelector('[aria-pressed=true][data-s]');
     if (r.version !== g.version && !ocupado) location.reload();
   }).catch(function () { if (!g) falla('No pudimos abrir la app. Revisa tu conexión.'); });
-})();
+}
+// Hay que esperar a que esta página termine de cargar; si no, su contenido queda mezclado con la app.
+if (document.readyState === 'complete') iniciar(); else window.addEventListener('load', function () { setTimeout(iniciar, 0); });
 </script></body></html>
